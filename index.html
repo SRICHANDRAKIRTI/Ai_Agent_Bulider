@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Agents Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .light-theme {
+        background: #f3f7ff !important;
+        color: #0f172a !important;
+      }
+
+      .light-theme [aria-hidden='true'] {
+        opacity: 0.6;
+      }
+
+      .light-theme header {
+        background: rgba(255, 255, 255, 0.88) !important;
+        border-color: #dbe7ff !important;
+      }
+
+      .light-theme h1,
+      .light-theme h2,
+      .light-theme h3,
+      .light-theme strong,
+      .light-theme label,
+      .light-theme .agent-meta,
+      .light-theme .file-note,
+      .light-theme .mail-status,
+      .light-theme .result-text,
+      .light-theme p {
+        color: #0f172a !important;
+      }
+
+      .light-theme #serverStatus,
+      .light-theme #themeToggle {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        border-color: #cfe0ff !important;
+      }
+
+      .light-theme section {
+        background: rgba(255, 255, 255, 0.86) !important;
+        border-color: #d7e4ff !important;
+        box-shadow: 0 20px 40px rgba(30, 64, 175, 0.08) !important;
+      }
+
+      .light-theme .agent-card {
+        background: linear-gradient(180deg, #ffffff, #f8fbff) !important;
+        border-color: #d7e4ff !important;
+      }
+
+      .light-theme input,
+      .light-theme textarea,
+      .light-theme pre {
+        background: #f8fbff !important;
+        color: #0f172a !important;
+        border-color: #cfe0ff !important;
+      }
+
+      .light-theme .ghost {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        border-color: #cfe0ff !important;
+      }
+
+      .light-theme .run-btn,
+      .light-theme button[type='submit'] {
+        color: #ffffff !important;
+        background: linear-gradient(90deg, #2563eb, #4f46e5) !important;
+      }
+
+      .light-theme #toast {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cfe0ff !important;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#060b17] text-slate-100 antialiased">
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_10%_10%,rgba(59,130,246,0.22),transparent_35%),radial-gradient(circle_at_85%_25%,rgba(56,189,248,0.18),transparent_36%),radial-gradient(circle_at_35%_85%,rgba(99,102,241,0.18),transparent_32%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+    </div>
+
+    <header class="border-b border-slate-800/70 bg-slate-950/75 backdrop-blur-xl">
+      <div class="mx-auto flex w-full max-w-[1400px] items-center justify-between px-6 py-6 lg:px-10">
+        <div class="space-y-1">
+          <h1 class="text-4xl font-extrabold tracking-tight lg:text-5xl">AI Agents Builder</h1>
+          <p class="text-slate-300">Create multiple task-specific agents, run work, and auto-delete on completion.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="themeToggle"
+            type="button"
+            class="rounded-full border border-slate-700 bg-slate-900/90 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/60 hover:bg-slate-800"
+          >
+            Light Mode
+          </button>
+          <div id="serverStatus" class="status rounded-full border border-slate-700 bg-slate-900/90 px-4 py-2 text-sm font-medium text-slate-300">
+            Checking backend...
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-10">
+      <section class="rounded-3xl border border-slate-800/80 bg-slate-900/60 p-6 shadow-2xl shadow-black/20 backdrop-blur-sm">
+        <div class="mb-5 rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+          <h2 class="text-2xl font-bold">Create Agent</h2>
+          <p class="mt-1 text-sm text-slate-400">Define role, model and prompt for a new AI agent.</p>
+        </div>
+
+        <form id="agentForm" class="space-y-4">
+          <label class="block text-sm font-semibold text-slate-200">
+            Agent Name
+            <input
+              type="text"
+              id="name"
+              placeholder="e.g. Research Assistant"
+              required
+              class="mt-2 w-full rounded-xl border border-slate-700 bg-[#09142b] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+            />
+          </label>
+          <label class="block text-sm font-semibold text-slate-200">
+            Role
+            <input
+              type="text"
+              id="role"
+              placeholder="e.g. Summarizer"
+              required
+              class="mt-2 w-full rounded-xl border border-slate-700 bg-[#09142b] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+            />
+          </label>
+          <label class="block text-sm font-semibold text-slate-200">
+            Model (Ollama)
+            <input
+              type="text"
+              id="model"
+              list="modelOptions"
+              placeholder="e.g. deepseek-r1:latest"
+              required
+              class="mt-2 w-full rounded-xl border border-slate-700 bg-[#09142b] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+            />
+            <datalist id="modelOptions"></datalist>
+            <small id="installedModelsNote" class="field-note mt-2 block text-sm text-slate-400">Installed models: Loading...</small>
+          </label>
+          <label class="block text-sm font-semibold text-slate-200">
+            System Prompt
+            <textarea
+              id="systemPrompt"
+              rows="4"
+              placeholder="Define agent behavior..."
+              class="mt-2 w-full rounded-xl border border-slate-700 bg-[#09142b] px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+            ></textarea>
+          </label>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-blue-500/30 transition hover:brightness-110"
+          >
+            Create Agent
+          </button>
+        </form>
+      </section>
+
+      <section class="rounded-3xl border border-slate-800/80 bg-slate-900/55 p-6 shadow-2xl shadow-black/20 backdrop-blur-sm">
+        <div class="row between mb-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-3xl font-bold tracking-tight">Agents Workspace</h2>
+            <p class="mt-1 text-sm text-slate-400">Run tasks, upload files and monitor mail delivery status.</p>
+          </div>
+          <button
+            id="refreshAgents"
+            class="ghost rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-cyan-500/60 hover:bg-slate-800"
+          >
+            Refresh
+          </button>
+        </div>
+        <div id="agentsContainer" class="agents-grid grid gap-5 sm:grid-cols-1 xl:grid-cols-2"></div>
+      </section>
+    </main>
+
+    <template id="agentCardTemplate">
+      <article class="agent-card rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900/90 to-[#0a142d]/90 p-5 shadow-xl shadow-black/30 transition hover:border-cyan-500/40">
+        <div class="row between mb-2 flex items-center justify-between">
+          <h3 class="agent-name text-2xl font-bold tracking-tight text-slate-100"></h3>
+          <span class="badge agent-status rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-200"></span>
+        </div>
+        <p class="agent-meta mb-3 text-sm text-slate-300/90"></p>
+
+        <label class="block text-sm font-semibold text-slate-200">
+          Task Input
+          <textarea
+            class="task-input mt-2 w-full rounded-xl border border-slate-700 bg-[#081327] px-3 py-2 text-base text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20"
+            rows="3"
+            placeholder="Describe the work for this agent..."
+          ></textarea>
+        </label>
+
+        <div class="row gap-sm mt-3 flex items-center gap-2">
+          <button
+            class="upload-btn ghost rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-cyan-500/60 hover:bg-slate-800"
+            type="button"
+          >
+            Upload File
+          </button>
+          <input
+            class="file-input"
+            type="file"
+            multiple
+            accept=".txt,.md,.csv,.json,.log,.xml,.yaml,.yml,.sql,.py,.js,.ts,.html,.css,.java,.pdf,.docx"
+            hidden
+          />
+        </div>
+        <p class="file-note mt-2 text-sm text-slate-400">No files selected.</p>
+
+        <div class="row gap-sm mt-3 flex items-center gap-2">
+          <button class="run-btn rounded-xl bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-md shadow-cyan-500/25 transition hover:brightness-110">
+            Run Task
+          </button>
+          <button
+            class="delete-btn ghost rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-rose-500/60 hover:bg-slate-800"
+          >
+            Delete
+          </button>
+        </div>
+
+        <div class="result mt-3 border-t border-slate-700/90 pt-3">
+          <strong class="text-lg font-semibold text-slate-200">Output:</strong>
+          <pre class="result-text mt-2 min-h-16 whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">No output yet.</pre>
+        </div>
+      </article>
+    </template>
+
+    <div
+      id="toast"
+      class="toast hidden fixed bottom-5 right-5 z-50 max-w-md rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl shadow-black/40"
+    ></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
